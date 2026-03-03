@@ -1,0 +1,347 @@
+/* ============================================
+   Infinityai: Taisho Roman Edition for SWELL
+   WordPress「外観 → カスタマイズ → 追加CSS」にコピペ
+   ============================================ */
+
+/* --- Google Fonts 読み込み（明朝体） --- */
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&family=Noto+Serif+JP:wght@400;700;900&display=swap');
+
+/* --- CSS変数（大正浪漫パレット） --- */
+:root {
+    --ia-keshizumi: #2b2b2b;
+    --ia-kokiake: #7b1a1a;
+    --ia-brass: #b8860b;
+    --ia-washi: #f5f2ed;
+    --ia-glass-bg: rgba(255, 255, 255, 0.05);
+    --ia-brass-border: rgba(184, 134, 11, 0.3);
+}
+
+/* =============================================
+   1. ベース（消炭色ダーク＋和紙テクスチャ）
+   ============================================= */
+body {
+    background-color: var(--ia-keshizumi) !important;
+    color: #cbd5e1 !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+    background-image: radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.02) 1px, transparent 0);
+    background-size: 24px 24px;
+}
+
+/* =============================================
+   2. SWELL ヘッダー（大正浪漫）
+   ============================================= */
+.l-header,
+.l-header__inner,
+.l-header__bar {
+    background-color: rgba(43, 43, 43, 0.92) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ia-brass-border) !important;
+}
+
+.l-header a,
+.l-header .c-gnav a,
+.l-header__logo a {
+    color: var(--ia-washi) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.l-header .c-gnav a:hover {
+    color: var(--ia-brass) !important;
+}
+
+/* =============================================
+   3. SWELL フッター（大正浪漫）
+   ============================================= */
+.l-footer {
+    background-color: #1a1a1a !important;
+    border-top: 1px solid var(--ia-brass-border) !important;
+}
+
+.l-footer,
+.l-footer a,
+.l-footer .copyright {
+    color: #94a3b8 !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.l-footer a:hover {
+    color: var(--ia-brass) !important;
+}
+
+/* =============================================
+   4. サイドバー（大正浪漫）
+   ============================================= */
+.l-sidebar,
+.widget_block {
+    color: #cbd5e1 !important;
+}
+
+.l-sidebar .widget_block {
+    background: var(--ia-glass-bg);
+    border: 1px solid var(--ia-brass-border);
+    border-radius: 2px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.l-sidebar .widget_block h2,
+.l-sidebar .widget_block h3 {
+    color: var(--ia-washi) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+/* =============================================
+   5. Roman Glassmorphism
+   ============================================= */
+.ia-roman-glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--ia-brass-border);
+    box-shadow: inset 0 0 20px rgba(184, 134, 11, 0.1);
+}
+
+/* =============================================
+   6. Stained Glass Border（ステンドグラス枠）
+   ============================================= */
+.ia-stained-glass {
+    border: 4px double var(--ia-brass);
+    padding: 20px;
+    position: relative;
+}
+
+/* =============================================
+   7. 縦書きテキスト
+   ============================================= */
+.ia-text-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.2em;
+}
+
+/* =============================================
+   8. 真鍮テキストグラデーション
+   ============================================= */
+.ia-brass-text {
+    background: linear-gradient(to bottom, #b8860b, #7e5a05);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* =============================================
+   9. 深緋ボタン
+   ============================================= */
+.ia-kokiake-btn {
+    background: var(--ia-kokiake);
+    color: #fff !important;
+    border: 1px solid rgba(184, 134, 11, 0.5);
+    padding: 12px 24px;
+    border-radius: 2px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.ia-kokiake-btn:hover {
+    background: #5a1212;
+    transform: scale(1.05);
+    color: #fff !important;
+}
+
+/* =============================================
+   10. 歯車アニメーション
+   ============================================= */
+@keyframes ia-gear-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ia-gear {
+    animation: ia-gear-spin 20s linear infinite;
+}
+
+/* =============================================
+   11. ハイカラ号外ラベル
+   ============================================= */
+.ia-haikara-label {
+    display: inline-block;
+    padding: 4px 16px;
+    background: var(--ia-kokiake);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.ia-gogai-border {
+    border: 2px solid var(--ia-brass);
+    padding: 4px;
+    display: inline-block;
+}
+
+/* =============================================
+   12. SWELL 投稿カード（大正浪漫）
+   ============================================= */
+.p-postList__item .p-postList__link {
+    background: var(--ia-glass-bg) !important;
+    border: 1px solid var(--ia-brass-border) !important;
+    border-radius: 2px !important;
+    transition: all 0.3s ease;
+}
+
+.p-postList__item .p-postList__link:hover {
+    border-color: var(--ia-brass) !important;
+    box-shadow: 0 0 20px rgba(184, 134, 11, 0.15);
+    transform: translateY(-3px);
+}
+
+.p-postList__title {
+    color: var(--ia-washi) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.p-postList__excerpt {
+    color: #94a3b8 !important;
+}
+
+.p-postList__meta,
+.p-postList__cat {
+    color: #64748b !important;
+}
+
+/* =============================================
+   13. SWELL ボタン上書き
+   ============================================= */
+.swell-block-button a {
+    border-radius: 2px !important;
+    font-weight: 700 !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif !important;
+    transition: transform 0.2s ease !important;
+}
+
+.swell-block-button a:hover {
+    transform: scale(1.05);
+}
+
+/* =============================================
+   14. 記事ページ（大正浪漫）
+   ============================================= */
+.post_content h2 {
+    color: var(--ia-washi) !important;
+    border-color: var(--ia-brass) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.post_content h3,
+.post_content h4 {
+    color: var(--ia-washi) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.post_content p,
+.post_content li {
+    color: #cbd5e1 !important;
+}
+
+.post_content a {
+    color: var(--ia-brass) !important;
+}
+
+.post_content a:hover {
+    color: #d4a017 !important;
+}
+
+/* =============================================
+   15. 目次（大正浪漫）
+   ============================================= */
+.p-toc {
+    background: var(--ia-glass-bg) !important;
+    border: 1px solid var(--ia-brass-border) !important;
+    border-radius: 2px !important;
+}
+
+.p-toc__title {
+    color: var(--ia-washi) !important;
+    font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+.p-toc a {
+    color: #94a3b8 !important;
+}
+
+.p-toc a:hover {
+    color: var(--ia-brass) !important;
+}
+
+/* =============================================
+   16. パンくずリスト
+   ============================================= */
+.c-breadcrumb,
+.c-breadcrumb a {
+    color: #64748b !important;
+}
+
+.c-breadcrumb a:hover {
+    color: var(--ia-brass) !important;
+}
+
+/* =============================================
+   17. 検索フォーム
+   ============================================= */
+.search-form input[type="search"],
+.search-form input[type="text"] {
+    background: var(--ia-glass-bg) !important;
+    border: 1px solid var(--ia-brass-border) !important;
+    color: var(--ia-washi) !important;
+    border-radius: 2px !important;
+}
+
+/* =============================================
+   18. ふきだし（大正浪漫）
+   ============================================= */
+.c-balloon__text {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--ia-brass-border) !important;
+    color: #cbd5e1 !important;
+}
+
+/* =============================================
+   19. ページネーション
+   ============================================= */
+.c-pagination a,
+.c-pagination span {
+    color: #94a3b8 !important;
+    border-color: var(--ia-brass-border) !important;
+}
+
+.c-pagination a:hover {
+    background: var(--ia-kokiake) !important;
+    border-color: var(--ia-kokiake) !important;
+    color: #fff !important;
+}
+
+.c-pagination .current {
+    background: var(--ia-kokiake) !important;
+    border-color: var(--ia-kokiake) !important;
+    color: #fff !important;
+}
+
+/* =============================================
+   20. 縦書き装飾（デスクトップのみ）
+   ============================================= */
+@media (max-width: 1023px) {
+    .ia-vertical-accent {
+        display: none !important;
+    }
+}

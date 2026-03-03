@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全駒はさみ将棋</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel (ブラウザ上でReactコードを変換するため) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; font-family: sans-serif; background-color: #171717; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // --- 定数と設定 ---
+        const BOARD_SIZE = 9;
+        const PLAYER = 'player';
+        const AI = 'ai';
+        const AI_NAME = 'アングラくん';
+
+        // 駒の初期配置
+        const INITIAL_BOARD_LAYOUT = [
+            ['kyou', 'kei', 'gin', 'kin', 'ou', 'kin', 'gin', 'kei', 'kyou'],
+            [null, 'hisha', null, null, null, null, null, 'kaku', null],
+            ['fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu'],
+            [null, null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null, null],
+            ['fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu', 'fu'],
+            [null, 'kaku', null, null, null, null, null, 'hisha', null],
+            ['kyou', 'kei', 'gin', 'kin', 'ou', 'kin', 'gin', 'kei', 'kyou'],
+        ];
+
+        const PIECE_LABELS = {
+            fu: '歩', kyou: '香', kei: '桂', gin: '銀', kin: '金', kaku: '角', hisha: '飛', ou: '玉'
+        };
+
+        // --- ゲームロジック ---
+        const isOutOfBounds = (r, c) => r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE;
+
+        const calculateValidMovesForPiece = (board, r, c, piece) => {
+            if (!piece) return [];
+            const moves = [];
+            const dir = piece.owner === PLAYER ? -1 : 1;
+
+            const addMoveIfEmpty = (nr, nc) => {
+                if (!isOutOfBounds(nr, nc) && board[nr][nc] === null) {
+                    moves.push({ r: nr, c: nc });
+                    return true;
+                }
+                return false;
+            };
+
+            const addLineMoves = (dr, dc) => {
+                let nr = r + dr;
+                let nc = c + dc;
+                while (!isOutOfBounds(nr, nc)) {
+                    if (board[nr][nc] === null) {
+                        moves.push({ r: nr, c: nc });
+                        nr += dr;
+                        nc += dc;
+                    } else {
+                        break;
+                    }
+                }
+            };
+
+            switch (piece.type) {
+                case 'fu': addMoveIfEmpty(r + dir, c); break;
+                case 'kyou': addLineMoves(dir, 0); break;
+                case 'kei':
+                    addMoveIfEmpty(r + dir * 2, c - 1);
+                    addMoveIfEmpty(r + dir * 2, c + 1);
+                    break;
+                case 'gin':
+                    addMoveIfEmpty(r + dir, c);
+                    addMoveIfEmpty(r + dir, c - 1);
+                    addMoveIfEmpty(r + dir, c + 1);
+                    addMoveIfEmpty(r - dir, c - 1);
+                    addMoveIfEmpty(r - dir, c + 1);
+                    break;
+                case 'kin':
+                    addMoveIfEmpty(r + dir, c);
+                    addMoveIfEmpty(r + dir, c - 1);
+                    addMoveIfEmpty(r + dir, c + 1);
+                    addMoveIfEmpty(r, c - 1);
+                    addMoveIfEmpty(r, c + 1);
+                    addMoveIfEmpty(r - dir, c);
+                    break;
+                case 'kaku':
+                    addLineMoves(1, 1); addLineMoves(1, -1);
+                    addLineMoves(-1, 1); addLineMoves(-1, -1);
+                    break;
+                case 'hisha':
+                    addLineMoves(1, 0); addLineMoves(-1, 0);
+                    addLineMoves(0, 1); addLineMoves(0, -1);
+                    break;
+                case 'ou':
+                    [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].forEach(([dr, dc]) => {
+                        addMoveIfEmpty(r + dr, c + dc);
+                    });
+                    break;
+            }
+            return moves;
+        };
+
+        const checkCaptureCondition = (board, r, c, piece) => {
+            if (!piece) return false;
+            let canMove = false;
+            let blockedByAlly = false;
+            const dir = piece.owner === PLAYER ? -1 : 1;
+
+            const checkCell = (nr, nc) => {
+                if (isOutOfBounds(nr, nc)) return 'out';
+                const targetPiece = board[nr][nc];
+                if (targetPiece === null) { canMove = true; return 'empty'; }
+                if (targetPiece.owner === piece.owner) { blockedByAlly = true; return 'ally'; }
+                return 'enemy';
+            };
+
+            const checkLine = (dr, dc) => {
+                let nr = r + dr; let nc = c + dc;
+                while (true) {
+                    const res = checkCell(nr, nc);
+                    if (res !== 'empty') break;
+                    nr += dr; nc += dc;
+                }
+            };
+
+            switch (piece.type) {
+                case 'fu': checkCell(r + dir, c); break;
+                case 'kyou': checkLine(dir, 0); break;
+                case 'kei': checkCell(r + dir * 2, c - 1); checkCell(r + dir * 2, c + 1); break;
+                case 'gin':
+                    checkCell(r + dir, c); checkCell(r + dir, c - 1); checkCell(r + dir, c + 1);
+                    checkCell(r - dir, c - 1); checkCell(r - dir, c + 1); break;
+                case 'kin':
+                    checkCell(r + dir, c); checkCell(r + dir, c - 1); checkCell(r + dir, c + 1);
+                    checkCell(r, c - 1); checkCell(r, c + 1); checkCell(r - dir, c); break;
+                case 'kaku':
+                    checkLine(1, 1); checkLine(1, -1); checkLine(-1, 1); checkLine(-1, -1); break;
+                case 'hisha':
+                    checkLine(1, 0); checkLine(-1, 0); checkLine(0, 1); checkLine(0, -1); break;
+                case 'ou':
+                    [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].forEach(([dr, dc]) => {
+                        checkCell(r + dr, c + dc);
+                    });
+                    break;
+            }
+            return !canMove && !blockedByAlly;
+        };
+
+        const applyCaptures = (currentBoard, lastMovePlayer, initialTriggerCells) => {
+            let newBoard = currentBoard.map(row => [...row]);
+            let changed = true;
+            let loopCount = 0;
+            let captureLogs = [];
+            let currentTriggers = [...initialTriggerCells];
+
+            while (changed && loopCount < 10) {
+                changed = false;
+                let nextTriggers = [];
+                
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    for (let c = 0; c < BOARD_SIZE; c++) {
+                        const piece = newBoard[r][c];
+                        if (piece && piece.owner !== lastMovePlayer) {
+                            if (checkCaptureCondition(newBoard, r, c, piece)) {
+                                let isTriggeredByThisMove = false;
+                                for (const trigger of currentTriggers) {
+                                    const tempPiece = newBoard[trigger.r][trigger.c];
+                                    newBoard[trigger.r][trigger.c] = null;
+                                    const wouldBeFree = !checkCaptureCondition(newBoard, r, c, piece);
+                                    newBoard[trigger.r][trigger.c] = tempPiece;
+                                    if (wouldBeFree) {
+                                        isTriggeredByThisMove = true;
+                                        break;
+                                    }
+                                }
+                                if (isTriggeredByThisMove) {
+                                    const currentOwner = piece.owner;
+                                    const newOwner = currentOwner === PLAYER ? AI : PLAYER;
+                                    newBoard[r][c] = { ...piece, owner: newOwner };
+                                    changed = true;
+                                    captureLogs.push(`${currentOwner === PLAYER ? 'あなた' : AI_NAME}の${PIECE_LABELS[piece.type]}が包囲されて寝返りました！`);
+                                    nextTriggers.push({ r, c });
+                                }
+                            }
+                        }
+                    }
+                }
+                currentTriggers = nextTriggers;
+                loopCount++;
+            }
+            return { newBoard, captureLogs };
+        };
+
+        const checkWinCondition = (board) => {
+            let playerOu = false, aiOu = false;
+            let playerOtherPieces = 0, aiOtherPieces = 0;
+
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    const p = board[r][c];
+                    if (p) {
+                        if (p.type === 'ou') {
+                            if (p.owner === PLAYER) playerOu = true;
+                            if (p.owner === AI) aiOu = true;
+                        } else {
+                            if (p.owner === PLAYER) playerOtherPieces++;
+                            if (p.owner === AI) aiOtherPieces++;
+                        }
+                    }
+                }
+            }
+            if (!playerOu) return AI;
+            if (!aiOu) return PLAYER;
+            if (playerOtherPieces === 0) return AI;
+            if (aiOtherPieces === 0) return PLAYER;
+            return null;
+        };
+
+        // --- メインコンポーネント ---
+        function App() {
+            const [board, setBoard] = useState([]);
+            const [turn, setTurn] = useState(AI);
+            const [selectedCell, setSelectedCell] = useState(null);
+            const [validMoves, setValidMoves] = useState([]);
+            const [status, setStatus] = useState('playing');
+            const [logs, setLogs] = useState([`ゲーム開始！${AI_NAME}（先手）のターンです。`]);
+
+            useEffect(() => {
+                const initB = [];
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    const row = [];
+                    for (let c = 0; c < BOARD_SIZE; c++) {
+                        const type = INITIAL_BOARD_LAYOUT[r][c];
+                        if (type) {
+                            const owner = r < 3 ? AI : (r > 5 ? PLAYER : null);
+                            row.push(owner ? { type, owner } : null);
+                        } else {
+                            row.push(null);
+                        }
+                    }
+                    initB.push(row);
+                }
+                setBoard(initB);
+            }, []);
+
+            const addLog = (msg) => {
+                setLogs(prev => [msg, ...prev].slice(0, 10));
+            };
+
+            useEffect(() => {
+                if (turn === AI && status === 'playing' && board.length > 0) {
+                    setTimeout(() => { makeAiMove(); }, 800);
+                }
+            }, [turn, status, board]);
+
+            const makeAiMove = () => {
+                const aiPieces = [];
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    for (let c = 0; c < BOARD_SIZE; c++) {
+                        const p = board[r][c];
+                        if (p && p.owner === AI) aiPieces.push({ r, c, piece: p });
+                    }
+                }
+
+                let bestMove = null;
+                let bestScore = -Infinity;
+
+                for (const { r, c, piece } of aiPieces) {
+                    const moves = calculateValidMovesForPiece(board, r, c, piece);
+                    for (const move of moves) {
+                        const tempBoard = board.map(row => [...row]);
+                        tempBoard[move.r][move.c] = tempBoard[r][c];
+                        tempBoard[r][c] = null;
+
+                        const { newBoard } = applyCaptures(tempBoard, AI, [{ r: move.r, c: move.c }]);
+
+                        let score = 0;
+                        for (let tr = 0; tr < BOARD_SIZE; tr++) {
+                            for (let tc = 0; tc < BOARD_SIZE; tc++) {
+                                const tp = newBoard[tr][tc];
+                                if (tp) {
+                                    const val = tp.type === 'ou' ? 100 : 1;
+                                    if (tp.owner === AI) score += val;
+                                    else score -= val;
+                                }
+                            }
+                        }
+                        score += Math.random() * 0.5; 
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = { fromR: r, fromC: c, toR: move.r, toC: move.c, piece };
+                        }
+                    }
+                }
+
+                if (bestMove) {
+                    executeMove(bestMove.fromR, bestMove.fromC, bestMove.toR, bestMove.toC);
+                    addLog(`${AI_NAME}: ${PIECE_LABELS[bestMove.piece.type]} を移動しました。`);
+                } else {
+                    setStatus('player_won');
+                    addLog(`${AI_NAME}に動かせる駒がありません。あなたの勝利です！`);
+                }
+            };
+
+            const executeMove = (fromR, fromC, toR, toC) => {
+                let newBoard = board.map(row => [...row]);
+                const movingPiece = newBoard[fromR][fromC];
+                newBoard[toR][toC] = movingPiece;
+                newBoard[fromR][fromC] = null;
+
+                const { newBoard: finalBoard, captureLogs } = applyCaptures(newBoard, turn, [{ r: toR, c: toC }]);
+                setBoard(finalBoard);
+                
+                if (captureLogs.length > 0) captureLogs.forEach(log => addLog(log));
+
+                const winner = checkWinCondition(finalBoard);
+                if (winner) {
+                    setStatus(winner === PLAYER ? 'player_won' : 'ai_won');
+                    addLog(winner === PLAYER ? '🎉 あなたの勝利です！完全制圧！' : `💀 ${AI_NAME}の勝利です…。`);
+                } else {
+                    setTurn(turn === PLAYER ? AI : PLAYER);
+                }
+                setSelectedCell(null);
+                setValidMoves([]);
+            };
+
+            const handleCellClick = (r, c) => {
+                if (turn !== PLAYER || status !== 'playing') return;
+                const piece = board[r][c];
+
+                if (piece && piece.owner === PLAYER) {
+                    setSelectedCell({ r, c });
+                    setValidMoves(calculateValidMovesForPiece(board, r, c, piece));
+                    return;
+                }
+                if (selectedCell) {
+                    const isMoveValid = validMoves.some(m => m.r === r && m.c === c);
+                    if (isMoveValid) {
+                        executeMove(selectedCell.r, selectedCell.c, r, c);
+                        addLog(`あなた: ${PIECE_LABELS[board[selectedCell.r][selectedCell.c].type]} を移動しました。`);
+                    } else {
+                        setSelectedCell(null);
+                        setValidMoves([]);
+                    }
+                }
+            };
+
+            const isSelected = (r, c) => selectedCell?.r === r && selectedCell?.c === c;
+            const isValidMove = (r, c) => validMoves.some(m => m.r === r && m.c === c);
+
+            return (
+                <div className="min-h-screen bg-neutral-900 text-neutral-100 p-4 md:p-8 flex flex-col items-center font-sans">
+                    <div className="max-w-4xl w-full flex flex-col md:flex-row gap-8">
+                        <div className="flex-1 flex flex-col items-center">
+                            <h1 className="text-2xl md:text-3xl font-bold mb-2 text-amber-500 tracking-wider">
+                                全駒はさみ将棋 <span className="text-sm text-neutral-400">完成版</span>
+                            </h1>
+                            
+                            <div className="mb-4 text-lg font-semibold h-8 flex items-center justify-center">
+                                {status === 'player_won' && <span className="text-green-400 animate-pulse">あなたの勝利です！</span>}
+                                {status === 'ai_won' && <span className="text-red-400">{AI_NAME}の勝利です...</span>}
+                                {status === 'playing' && (
+                                    <span className={turn === PLAYER ? 'text-blue-400' : 'text-red-400'}>
+                                        {turn === PLAYER ? 'あなたのターンです' : `${AI_NAME}が思考中...`}
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="bg-[#eec170] p-2 rounded shadow-2xl border-4 border-[#b5853b]">
+                                <div className="grid grid-cols-9 gap-0 border border-[#8b5a2b] bg-opacity-50">
+                                    {board.map((row, r) => 
+                                        row.map((piece, c) => (
+                                            <div 
+                                                key={`${r}-${c}`}
+                                                onClick={() => handleCellClick(r, c)}
+                                                className={`
+                                                    w-8 h-9 sm:w-10 sm:h-11 md:w-12 md:h-[3.5rem] border border-[#8b5a2b] flex items-center justify-center
+                                                    cursor-pointer transition-colors select-none relative
+                                                    ${isSelected(r, c) ? 'bg-amber-300 bg-opacity-70' : ''}
+                                                    ${isValidMove(r, c) ? 'bg-green-400 bg-opacity-50 hover:bg-opacity-80' : 'hover:bg-amber-200 hover:bg-opacity-30'}
+                                                `}
+                                            >
+                                                {piece && (
+                                                    <div className={`
+                                                        absolute w-[85%] h-[90%] flex items-center justify-center
+                                                        transform transition-all duration-300 drop-shadow-[0_2px_2px_rgba(0,0,0,0.6)]
+                                                        ${piece.owner === AI ? 'rotate-180' : ''}
+                                                    `}>
+                                                        <div 
+                                                            className={`
+                                                                w-full h-full flex flex-col items-center justify-center
+                                                                ${piece.owner === PLAYER ? 'bg-[#ffda75] text-[#2c1810]' : 'bg-[#e57373] text-[#4a0000]'}
+                                                            `}
+                                                            style={{ clipPath: 'polygon(50% 0%, 100% 20%, 85% 100%, 15% 100%, 0% 20%)' }}
+                                                        >
+                                                            <span className="block mt-1 scale-y-110 font-bold text-[0.65rem] sm:text-sm md:text-[1.1rem] leading-none" style={{ fontFamily: 'serif' }}>
+                                                                {PIECE_LABELS[piece.type]}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                            <div className="mt-4 text-sm text-neutral-400 text-center">
+                                ※敵味方問わず駒のあるマスには進めません（飛び越えも不可。桂馬除く）。<br/>
+                                ※移動してきた駒によって、退路を断たれた相手の駒だけがその場で寝返ります。
+                            </div>
+                        </div>
+
+                        <div className="w-full md:w-80 flex flex-col bg-neutral-800 rounded-xl overflow-hidden shadow-lg border border-neutral-700">
+                            <div className="bg-neutral-700 p-3 border-b border-neutral-600">
+                                <h2 className="text-lg font-bold flex items-center gap-2">
+                                    <span className="text-amber-500">≡</span> 実況ログ
+                                </h2>
+                            </div>
+                            <div className="p-4 flex-1 overflow-y-auto max-h-64 md:max-h-full space-y-2 text-sm">
+                                {logs.map((log, idx) => (
+                                    <div 
+                                        key={idx} 
+                                        className={`p-2 rounded ${
+                                            log.includes('寝返りました') ? 'bg-red-900/40 text-red-200 border border-red-800' : 
+                                            log.includes('勝利') ? 'bg-amber-900/40 text-amber-200 font-bold' :
+                                            idx === 0 ? 'text-white' : 'text-neutral-400'
+                                        }`}
+                                    >
+                                        {log}
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            <div className="p-4 bg-neutral-900 border-t border-neutral-700 flex justify-center">
+                                <button 
+                                    onClick={() => window.location.reload()}
+                                    className="px-6 py-2 bg-neutral-700 hover:bg-neutral-600 text-white rounded-full font-medium transition-colors text-sm w-full"
+                                >
+                                    ゲームをリセットする
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // レンダリング
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

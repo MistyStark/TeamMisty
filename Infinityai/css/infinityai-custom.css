@@ -1,0 +1,314 @@
+/* ============================================
+   Infinityai Core Theme for SWELL
+   WordPress「外観 → カスタマイズ → 追加CSS」にコピペ
+   ============================================ */
+
+/* --- Google Fonts 読み込み --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+
+/* --- CSS変数（カラーパレット） --- */
+:root {
+  --rich-black: #02040a;
+  --neon-silver: #e2e8f0;
+  --cyber-blue: #3b82f6;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+/* =============================================
+   1. ベースカラー上書き（ダークモード化）
+   ============================================= */
+body {
+  background-color: var(--rich-black) !important;
+  color: #cbd5e1 !important;
+  font-family: "Inter", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+/* =============================================
+   2. SWELL ヘッダーのダーク化
+   ============================================= */
+.l-header,
+.l-header__inner,
+.l-header__bar {
+  background-color: rgba(2, 4, 10, 0.85) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.l-header a,
+.l-header .c-gnav a,
+.l-header__logo a {
+  color: #fff !important;
+}
+
+/* ナビホバー時にCyber Blue */
+.l-header .c-gnav a:hover {
+  color: var(--cyber-blue) !important;
+}
+
+/* =============================================
+   3. SWELL フッターのダーク化
+   ============================================= */
+.l-footer {
+  background-color: var(--rich-black) !important;
+  border-top: 1px solid var(--glass-border) !important;
+}
+.l-footer,
+.l-footer a,
+.l-footer .copyright {
+  color: #94a3b8 !important;
+}
+.l-footer a:hover {
+  color: var(--cyber-blue) !important;
+}
+
+/* =============================================
+   4. サイドバーのダーク化
+   ============================================= */
+.l-sidebar,
+.widget_block {
+  color: #cbd5e1 !important;
+}
+.l-sidebar .widget_block {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.l-sidebar .widget_block h2,
+.l-sidebar .widget_block h3 {
+  color: #fff !important;
+}
+
+/* =============================================
+   5. Glassmorphism ユーティリティ
+   ============================================= */
+.ia-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+/* =============================================
+   6. テキストグラデーション
+   ============================================= */
+.ia-text-gradient {
+  background: linear-gradient(to bottom, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* =============================================
+   7. ヒーローセクション グロー効果
+   ============================================= */
+.ia-hero-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 500px;
+  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =============================================
+   8. ツールカードグリッド
+   ============================================= */
+.ia-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.ia-card {
+  padding: 2rem;
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.ia-card:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  transform: translateY(-5px);
+}
+
+.ia-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* =============================================
+   9. コードブロック装飾
+   ============================================= */
+.ia-code-window {
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.ia-code-header {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* =============================================
+   10. フロートアニメーション
+   ============================================= */
+@keyframes ia-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.ia-animate-float {
+  animation: ia-float 6s ease-in-out infinite;
+}
+
+/* =============================================
+   11. SWELL 投稿カードのダーク化
+   ============================================= */
+.p-postList__item .p-postList__link {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 1rem !important;
+  transition: all 0.3s ease;
+}
+
+.p-postList__item .p-postList__link:hover {
+  border-color: rgba(59, 130, 246, 0.5) !important;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  transform: translateY(-3px);
+}
+
+.p-postList__title {
+  color: #fff !important;
+}
+
+.p-postList__excerpt {
+  color: #94a3b8 !important;
+}
+
+.p-postList__meta,
+.p-postList__cat {
+  color: #64748b !important;
+}
+
+/* =============================================
+   12. SWELL ボタンのスタイル上書き
+   ============================================= */
+.swell-block-button a {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  transition: transform 0.2s ease !important;
+}
+.swell-block-button a:hover {
+  transform: scale(1.05);
+}
+
+/* =============================================
+   13. 記事ページのダーク化
+   ============================================= */
+.post_content h2 {
+  color: #fff !important;
+  border-color: var(--cyber-blue) !important;
+}
+.post_content h3,
+.post_content h4 {
+  color: #e2e8f0 !important;
+}
+.post_content p,
+.post_content li {
+  color: #cbd5e1 !important;
+}
+.post_content a {
+  color: var(--cyber-blue) !important;
+}
+.post_content a:hover {
+  color: #60a5fa !important;
+}
+
+/* =============================================
+   14. 目次のダーク化（SWELL標準機能）
+   ============================================= */
+.p-toc {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 1rem !important;
+}
+.p-toc__title {
+  color: #fff !important;
+}
+.p-toc a {
+  color: #94a3b8 !important;
+}
+.p-toc a:hover {
+  color: var(--cyber-blue) !important;
+}
+
+/* =============================================
+   15. パンくずリスト
+   ============================================= */
+.c-breadcrumb,
+.c-breadcrumb a {
+  color: #64748b !important;
+}
+.c-breadcrumb a:hover {
+  color: var(--cyber-blue) !important;
+}
+
+/* =============================================
+   16. 検索フォームのダーク化
+   ============================================= */
+.search-form input[type="search"],
+.search-form input[type="text"] {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: #fff !important;
+  border-radius: 0.5rem !important;
+}
+
+/* =============================================
+   17. SWELL ふきだしのダーク化
+   ============================================= */
+.c-balloon__text {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--glass-border) !important;
+  color: #cbd5e1 !important;
+}
+
+/* =============================================
+   18. ページネーション
+   ============================================= */
+.c-pagination a,
+.c-pagination span {
+  color: #94a3b8 !important;
+  border-color: var(--glass-border) !important;
+}
+.c-pagination a:hover {
+  background: var(--cyber-blue) !important;
+  border-color: var(--cyber-blue) !important;
+  color: #fff !important;
+}
+.c-pagination .current {
+  background: var(--cyber-blue) !important;
+  border-color: var(--cyber-blue) !important;
+  color: #fff !important;
+}
